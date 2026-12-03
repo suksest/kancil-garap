@@ -1,3 +1,10 @@
+mod commands;
+mod model;
+mod recurrence;
+mod store;
+
+use std::sync::Mutex;
+
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -5,6 +12,14 @@ use tauri::{
 };
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 
+use store::Store;
+
+// A debug build keeps its own file, so development never touches real tasks and events.
+const DATABASE_FILE: &str = if cfg!(debug_assertions) {
+    "kancil-dev.db"
+} else {
+    "kancil.db"
+};
 const MAIN_WINDOW: &str = "main";
 const MINIMIZED_FLAG: &str = "--minimized";
 const MENU_OPEN: &str = "open";
@@ -71,6 +86,12 @@ fn enable_autostart_on_first_run(app: &AppHandle) -> SetupResult {
     Ok(())
 }
 
+fn open_store(app: &AppHandle) -> Result<Store, Box<dyn std::error::Error>> {
+    let data_dir = app.path().app_data_dir()?;
+    std::fs::create_dir_all(&data_dir)?;
+    Ok(Store::open(&data_dir.join(DATABASE_FILE))?)
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
@@ -81,14 +102,28 @@ pub fn run() {
             MacosLauncher::LaunchAgent,
             Some(vec![MINIMIZED_FLAG]),
         ))
+        .invoke_handler(tauri::generate_handler![
+            commands::task_list,
+            commands::task_create,
+            commands::task_update,
+            commands::task_set_done,
+            commands::task_delete,
+            commands::task_restore,
+            commands::event_list,
+            commands::event_create,
+            commands::event_update,
+            commands::event_delete,
+            commands::event_restore,
+        ])
         .setup(|app| {
             let handle = app.handle();
+            app.manage(Mutex::new(open_store(handle)?));
             build_tray(handle)?;
             // A debug build would register the developer's target/debug binary.
-            if !cfg!(debug_assertions) {
-                if let Err(error) = enable_autostart_on_first_run(handle) {
-                    eprintln!("kancil: could not enable start at login: {error}");
-                }
+            if !cfg!(debug_assertions)
+                && let Err(error) = enable_autostart_on_first_run(handle)
+            {
+                eprintln!("kancil: could not enable start at login: {error}");
             }
             if !std::env::args().any(|arg| arg == MINIMIZED_FLAG) {
                 show_main_window(handle);

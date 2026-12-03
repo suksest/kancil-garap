@@ -32,8 +32,19 @@ h1 {
   line-height: 32px;
 }
 
+h2 {
+  margin: var(--space-6) 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+}
+
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
 }
 
@@ -110,6 +121,11 @@ input {
   overflow: auto;
 }
 
+/* Main takes focus only after a delete removes the focused row; it is not a control. */
+.main:focus-visible {
+  box-shadow: none;
+}
+
 .empty {
   margin-top: var(--space-7);
   font-family: var(--font-display);
@@ -157,6 +173,261 @@ input {
   background: var(--accent-hover);
 }
 
+.button-secondary,
+.button-danger {
+  height: var(--control-md);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  background: transparent;
+  cursor: pointer;
+}
+
+.button-secondary {
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+}
+
+.button-secondary:hover {
+  background: var(--accent-soft);
+}
+
+.button-danger {
+  margin-left: auto;
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
+
+.button-danger:hover {
+  background: var(--danger-soft);
+}
+
+.compact {
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+}
+
 .error {
   color: var(--danger);
+}
+
+.quick-add {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.quick-add .input:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.quick-add + .error {
+  margin-top: var(--space-2);
+}
+
+.input {
+  height: var(--control-md);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  background: var(--panel);
+}
+
+.input::placeholder {
+  color: var(--muted);
+}
+
+.input:disabled {
+  color: var(--muted);
+  background: var(--bg);
+}
+
+textarea.input {
+  height: auto;
+  min-height: 72px;
+  padding: var(--space-2) var(--space-3);
+  resize: vertical;
+}
+
+.list {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-1);
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+/* Rounded like the list, so the overdue bar stays inside its corners. */
+.row:first-child {
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
+}
+
+.row:last-child {
+  border-bottom-left-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+}
+
+.row-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+}
+
+.row-check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0 0 0 var(--space-2);
+  accent-color: var(--accent);
+}
+
+.row-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--control-md);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.row-main:hover,
+.row-main[aria-expanded='true'] {
+  background: var(--accent-soft);
+}
+
+.row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.row-title {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.row-meta {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+/* formatDay writes "today" in lower case so it reads well mid-sentence. */
+.row-meta::first-letter {
+  text-transform: uppercase;
+}
+
+.row[data-state='done'] .row-title {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.row[data-state='done'] .row-meta {
+  color: var(--accent-ink);
+}
+
+.row[data-state='overdue'] {
+  box-shadow: inset 3px 0 0 var(--attention);
+}
+
+.row[data-state='overdue'] .row-meta {
+  color: var(--attention-ink);
+}
+
+.pill {
+  flex: none;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+.pill-normal {
+  color: var(--text);
+}
+
+.pill-high {
+  border-color: var(--text);
+  color: var(--text);
+}
+
+.pill-overdue {
+  border-color: var(--attention-ink);
+  color: var(--attention-ink);
+  background: var(--attention-soft);
+}
+
+.edit {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.field .input {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.toasts {
+  position: fixed;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  color: var(--text);
+  background: var(--panel);
+  box-shadow: var(--shadow-2);
 }

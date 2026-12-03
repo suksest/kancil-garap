@@ -1,19 +1,39 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { disable, enable, isEnabled } from '@tauri-apps/plugin-autostart';
 import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/plugin-notification';
 import emblem from './assets/kancil-emblem.webp';
+import { startOfDay, useNow } from './dates';
+import { EventsView } from './EventsView';
+import { TasksView } from './TasksView';
+import { TodayView } from './TodayView';
+import { Toasts, useToasts } from './Toasts';
+import { useStore, type ViewProps } from './useStore';
 
-const VIEWS = [
-  { id: 'today', label: 'Today', empty: 'Nothing is due today' },
-  { id: 'tasks', label: 'Tasks', empty: 'No tasks yet' },
-  { id: 'events', label: 'Events', empty: 'No events yet' },
-  { id: 'settings', label: 'Settings', empty: null },
-] as const;
+interface View {
+  id: string;
+  label: string;
+  Content: (props: ViewProps) => ReactNode;
+}
 
-type View = (typeof VIEWS)[number];
+const VIEWS: readonly View[] = [
+  { id: 'today', label: 'Today', Content: TodayView },
+  { id: 'tasks', label: 'Tasks', Content: TasksView },
+  { id: 'events', label: 'Events', Content: EventsView },
+  { id: 'settings', label: 'Settings', Content: Settings },
+];
 
 export function App() {
-  const [view, setView] = useState<View>(VIEWS[0]);
+  const [view, setView] = useState(VIEWS[0]);
+  const now = useNow();
+  const { toasts, dismiss, reportError, deleted } = useToasts();
+  const store = useStore(startOfDay(now), reportError);
+  const main = useRef<HTMLElement>(null);
+
+  // The deleted row took keyboard focus with it. From <main>, Tab reaches the toast's Undo first.
+  const onDeleted = (title: string, undo: () => void) => {
+    deleted(title, undo);
+    main.current?.focus();
+  };
 
   return (
     <div className="app">
@@ -28,9 +48,10 @@ export function App() {
           </button>
         ))}
       </nav>
-      <main className="main">
+      <main className="main" ref={main} tabIndex={-1}>
+        <Toasts toasts={toasts} dismiss={dismiss} />
         <h1>{view.label}</h1>
-        {view.empty === null ? <Settings /> : <p className="empty">{view.empty}</p>}
+        <view.Content store={store} now={now} onDeleted={onDeleted} />
       </main>
     </div>
   );

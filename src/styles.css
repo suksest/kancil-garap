@@ -244,6 +244,20 @@ textarea {
   background: var(--bg);
 }
 
+/* WebKitGTK draws a native select with the system theme's colours, which ignore the tokens.
+   The chevron is two gradient triangles so that its colour stays a token. */
+select.input {
+  appearance: none;
+  padding-right: var(--space-6);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-repeat: no-repeat;
+  background-position:
+    right 17px center,
+    right 12px center;
+  background-size: 5px 5px;
+}
+
 textarea.input {
   height: auto;
   min-height: 72px;

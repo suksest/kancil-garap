@@ -67,7 +67,10 @@ export function EventsView(view: ViewProps) {
           placeholder="Add an event"
           value={title}
           aria-invalid={error !== null}
-          onChange={(event) => setTitle(event.target.value)}
+          onChange={(event) => {
+            setTitle(event.target.value);
+            setError(null);
+          }}
         />
         <input
           className="input"

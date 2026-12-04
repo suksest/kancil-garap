@@ -18,13 +18,16 @@ env:
   LINUX_PACKAGES: >-
     libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev
     libayatana-appindicator3-dev librsvg2-dev
+  # A stalled download from the package mirror once held a job for 19 minutes. With a timeout, apt
+  # gives up on the stalled connection and tries again.
+  APT_OPTIONS: -o Acquire::http::Timeout=30 -o Acquire::Retries=5
 
 jobs:
   test:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
-      - run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
+      - run: sudo apt-get $APT_OPTIONS update && sudo apt-get $APT_OPTIONS install -y $LINUX_PACKAGES
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -65,7 +68,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - if: matrix.name == 'linux'
-        run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
+        run: sudo apt-get $APT_OPTIONS update && sudo apt-get $APT_OPTIONS install -y $LINUX_PACKAGES
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:

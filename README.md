@@ -46,6 +46,29 @@ pnpm tauri build
 Tauri writes the installer to `src-tauri/target/release/bundle/`. Tauri does not cross-compile, so
 build on each OS that you want an installer for.
 
+## Installers from GitHub
+
+The **Build** workflow runs the tests, then builds installers on Linux, Windows, and macOS. It runs
+on each push to `main` and on each pull request. Download the installers from the **Artifacts**
+section of a workflow run.
+
+To publish a version, push a tag that starts with `v`. The workflow then creates a draft release
+with all the installers. Check the draft on GitHub, then publish it.
+
+```bash
+git tag v0.1.0
+```
+
+```bash
+git push origin v0.1.0
+```
+
+The tag does not set the version inside the app. Change `version` in `src-tauri/tauri.conf.json`
+first.
+
+The installers are not signed. Windows shows a SmartScreen warning, and macOS refuses to open the
+app until you allow it in **System Settings**, under **Privacy & Security**.
+
 ## How it behaves
 
 - When you close the window, the app hides the window and stays in the tray. To exit, choose

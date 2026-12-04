@@ -1,5 +1,6 @@
 use std::fmt;
 use std::path::Path;
+use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use rusqlite::types::{FromSql, FromSqlError, FromSqlResult, ToSql, ToSqlOutput, ValueRef};
@@ -74,6 +75,11 @@ impl std::error::Error for Error {}
 
 pub struct Store {
     conn: Connection,
+}
+
+pub fn lock(store: &Mutex<Store>) -> MutexGuard<'_, Store> {
+    // Every store call is a single statement or transaction, so a panic cannot leave it half done.
+    store.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 impl Store {
@@ -222,6 +228,26 @@ impl Store {
 
     pub fn restore_event(&self, id: EventId) -> Result<()> {
         self.restore("events", id.0)
+    }
+
+    /// Every live event with the start of the occurrence it was last reminded of.
+    pub fn reminder_states(&self) -> Result<Vec<(Event, Option<Timestamp>)>> {
+        let sql = format!(
+            "SELECT {EVENT_COLUMNS}, last_notified_start FROM events
+             WHERE deleted_at IS NULL ORDER BY id"
+        );
+        let mut statement = self.conn.prepare(&sql)?;
+        let states = statement
+            .query_map([], |row| {
+                Ok((event_from_row(row)?, row.get("last_notified_start")?))
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(states)
+    }
+
+    pub fn mark_notified(&self, id: EventId, start: Timestamp) -> Result<()> {
+        let sql = "UPDATE events SET last_notified_start = ?2 WHERE id = ?1";
+        changed(self.conn.execute(sql, params![id, start])?)
     }
 
     /// Deleting a deleted row succeeds and keeps the first deletion time.
@@ -680,6 +706,28 @@ mod tests {
         store.restore_event(created.id).unwrap();
         store.restore_event(created.id).unwrap();
         assert_eq!(store.list_events().unwrap(), vec![expected]);
+    }
+
+    #[test]
+    fn reminder_states_follow_marks_and_deletes() {
+        let dir = TempDir::new().unwrap();
+        let store = open(&dir);
+        let kept = store.create_event(&event("Standup"), T0).unwrap();
+        let gone = store.create_event(&event("Cancelled"), T0).unwrap();
+        assert_eq!(
+            store.reminder_states().unwrap(),
+            vec![(kept.clone(), None), (gone.clone(), None)]
+        );
+
+        store.mark_notified(kept.id, later(60)).unwrap();
+        store.mark_notified(kept.id, later(60)).unwrap();
+        store.delete_event(gone.id, later(1)).unwrap();
+
+        assert_eq!(
+            store.reminder_states().unwrap(),
+            vec![(kept, Some(later(60)))]
+        );
+        assert!(not_found(store.mark_notified(EventId(404), later(60))));
     }
 
     #[test]

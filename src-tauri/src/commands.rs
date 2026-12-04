@@ -1,4 +1,4 @@
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::Mutex;
 
 use chrono::Local;
 use serde::Serialize;
@@ -9,7 +9,7 @@ use crate::model::{
     Timestamp,
 };
 use crate::recurrence::{next_start_from, start_of_day};
-use crate::store::{self, Store};
+use crate::store::{self, Store, lock};
 
 type Db<'a> = State<'a, Mutex<Store>>;
 
@@ -65,11 +65,6 @@ impl EventView {
 
 fn today() -> Timestamp {
     start_of_day(&Local::now())
-}
-
-fn lock<'a>(db: &'a Db<'_>) -> MutexGuard<'a, Store> {
-    // Every store call is a single statement or transaction, so a panic cannot leave it half done.
-    db.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 #[tauri::command]

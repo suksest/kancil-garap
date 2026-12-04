@@ -11,7 +11,7 @@ Kancil. The package name is Kancil Garap, so that the app installs beside the Ka
 | Start at login, with a toggle in **Settings** | Built |
 | Test notification from **Settings** | Built |
 | Tasks and events: storage, create, read, update, delete | Built |
-| Event reminders | Not built |
+| Event reminders | Built |
 
 ## Requirements
 

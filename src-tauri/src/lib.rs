@@ -1,6 +1,7 @@
 mod commands;
 mod model;
 mod recurrence;
+mod reminders;
 mod store;
 
 use std::sync::Mutex;
@@ -118,6 +119,7 @@ pub fn run() {
         .setup(|app| {
             let handle = app.handle();
             app.manage(Mutex::new(open_store(handle)?));
+            reminders::spawn(handle);
             build_tray(handle)?;
             // A debug build would register the developer's target/debug binary.
             if !cfg!(debug_assertions)
